@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Karyawan Video 2.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#eef3ff;font:16px system-ui}header{padding:22px;background:linear-gradient(120deg,#173b62,#40245f)}main{max-width:850px;margin:auto;padding:14px}.box{background:#1a2638;border:1px solid #34445d;border-radius:14px;padding:15px;margin:13px 0}h1{margin:0;font-size:24px}p,.small{color:#c4d0e2;line-height:1.5}.small{font-size:13px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #52627a;background:#0e1725;color:white;font:inherit;margin:5px 0 12px}textarea{min-height:110px}button{border:0;border-radius:9px;padding:12px 14px;margin:5px 5px 5px 0;background:#4d8df5;color:white;font-weight:700}button:disabled{opacity:.5}.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.worker,.scene{background:#111d2d;border-radius:9px;padding:10px}.worker b{display:block;color:#9bc4ff}.scene{margin:12px 0;border-left:4px solid #6ca4ff}.scene img{display:block;width:100%;max-width:300px;aspect-ratio:9/16;object-fit:cover;margin:10px auto;border-radius:8px;background:#17263a}canvas{display:block;width:100%;max-width:360px;aspect-ratio:9/16;margin:12px auto;background:#111;border-radius:10px}
+</style>
+<header><h1>🎬 AI KARYAWAN VIDEO 2.0</h1>15 peran kerja • gambar AI • narasi • video vertikal</header>
+<main>
+<section class="box"><h2>15 karyawan</h2><p class="small">Pembagian tugas dalam aplikasi, bukan 15 agen AI terpisah.</p><div class="team" id="team"></div></section>
+<section class="box"><h2>1. Buat cerita</h2><label>Topik cerita</label><input id="topic" value="Cinta dan perang"><label>Gaya</label><select id="style"><option>Drama emosional</option><option>Motivasi kehidupan</option><option>Inspiratif</option><option>Misteri</option></select><label>Jumlah adegan</label><select id="count"><option value="4">4 adegan</option><option value="6" selected>6 adegan</option><option value="8">8 adegan</option></select><button id="make">Buat cerita</button><div class="small" id="status">Siap membuat cerita.</div></section>
+<section class="box"><h2>2. Naskah, narasi, dan gambar</h2><textarea id="script"></textarea><p class="small">Tekan tombol gambar untuk setiap adegan. Layanan gambar gratis publik membatasi sekitar 1 gambar per 45 detik per alamat internet. Gambar dikirim ke layanan pihak ketiga. Kemiripan wajah antaradegan tidak dijamin.</p><div id="scenes"></div><button id="speak">🔊 Putar narasi</button><button id="stop">Hentikan suara</button></section>
+<section class="box"><h2>3. Pratinjau 9:16</h2><canvas id="cv" width="360" height="640"></canvas><button id="prev">Adegan sebelumnya</button><button id="next">Adegan berikutnya</button><button id="export">Unduh video WebM</button><div id="exp" class="small"></div></section>
+</main>
+<script>
+const jobs=['Produser','Riset cerita','Penulis naskah','Editor naskah','Sutradara','Storyboard','Desainer visual','Narator','Musik','Efek suara','Editor video','Subtitle','Pemeriksa fakta','SEO','Publikasi'];
+team.innerHTML=jobs.map((x,i)=>`<div class="worker"><b>${i+1}. ${x}</b>Siap bertugas</div>`).join('');
+let scenes=[],idx=0,lastReq=0,rec;
+const $=x=>document.getElementById(x),sleep=t=>new Promise(r=>setTimeout(r,t));
+const chars='same fictional adult Indonesian couple in every scene: man age 30, short black hair, tan skin, dark olive jacket; woman age 28, long black hair, warm brown skin, cream blouse; cinematic realistic photography, consistent wardrobe, natural faces, vertical portrait 9:16, no text';
+function story(){
+let t=$('topic').value.trim()||'Perjuangan cinta',n=+$('count').value;
+let lines=[
+`Dua insan bertemu ketika hidup sedang menguji mereka. Harapan tumbuh di antara tatapan yang sederhana.`,
+`Keadaan berubah. Konflik memisahkan mereka dan membuat masa depan terasa tidak pasti.`,
+`Di tengah kesulitan, mereka harus memilih antara menyerah atau tetap saling percaya.`,
+`Hari demi hari berlalu. Mereka terus berjuang, meski rasa takut selalu datang.`,
+`Ujian terbesar akhirnya tiba. Mereka menemukan keberanian untuk melindungi harapan.`,
+`Mereka sadar bahwa cinta sejati membutuhkan kesetiaan, pengorbanan, dan kebaikan.`,
+`Perlahan keadaan membaik. Mereka menatap hari esok dengan keyakinan baru.`,
+`Kisah ${t} mengajarkan bahwa harapan tetap hidup selama kita tidak menyerah.`
+];
+let vis=['Pasangan bertemu di desa saat matahari terbit','Pasangan berpisah di jalan berkabut, suasana tegang','Pria dan wanita berdiri di tengah kota yang rusak, tanpa kekerasan grafis','Pasangan berjalan melewati jalan panjang setelah hujan','Keduanya saling melindungi di tengah badai','Keduanya saling menggenggam tangan dengan harapan','Pasangan menatap cahaya pagi di kejauhan','Pasangan berdiri menghadap matahari terbit'];
+scenes=Array.from({length:n},(_,i)=>({title:['Pertemuan','Konflik','Pilihan','Perjuangan','Ujian','Kesetiaan','Harapan','Pesan akhir'][i],text:lines[i],visual:vis[i],url:null,busy:false}));
+$('script').value=t.toUpperCase()+'\n\n'+scenes.map(s=>s.text).join('\n\n')+'\n\nGaya: '+$('style').value+'.';
+render();idx=0;draw();$('status').textContent='Cerita dibuat. Buat gambar adegan satu per satu.';
+}
+function render(){$('scenes').innerHTML=scenes.map((s,i)=>`<div class="scene"><b>Adegan ${i+1}: ${s.title}</b><p>${s.text}</p><div class="small">Visual: ${s.visual}</div>${s.url?`<img src="${s.url}" alt="Gambar adegan ${i+1}">`:'<div class="small">Belum ada gambar.</div>'}<button ${s.busy?'disabled':''} onclick="makeImage(${i})">${s.busy?'Sedang membuat...':'Buat gambar adegan '+(i+1)}</button></div>`).join('')}
+async function makeImage(i){
+let delay=Math.max(0,46000-(Date.now()-lastReq));if(delay){$('status').textContent='Batas gratis: tunggu '+Math.ceil(delay/1000)+' detik.';await sleep(delay)}
+scenes[i].busy=true;render();$('status').textContent='Meminta gambar AI untuk adegan '+(i+1);
+let prompt=chars+'. Scene: '+scenes[i].visual+'. Story: '+$('topic').value+'. '+scenes[i].title;
+let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt)+'?width=576&height=1024&seed=358&nologo=true';lastReq=Date.now();
+let im=new Image();im.onload=()=>{scenes[i].url=url;scenes[i].busy=false;render();if(i===idx)draw();$('status').textContent='Gambar adegan '+(i+1)+' selesai.'};im.onerror=()=>{scenes[i].busy=false;render();$('status').textContent='Gagal memuat gambar. Coba lagi nanti.'};im.src=url;
+}
+window.makeImage=makeImage;
+function draw(){let c=$('cv'),x=c.getContext('2d'),s=scenes[idx];x.fillStyle='#17263a';x.fillRect(0,0,360,640);function words(txt,xx,yy,max,lh){let row='';for(let w of txt.split(' ')){let z=row+w+' ';if(x.measureText(z).width>max&&row){x.fillText(row,xx,yy);row=w+' ';yy+=lh}else row=z}x.fillText(row,xx,yy)}
+let finish=()=>{x.fillStyle='rgba(5,10,20,.55)';x.fillRect(0,0,360,640);x.fillStyle='white';x.font='bold 16px Arial';x.fillText('AI KARYAWAN VIDEO',20,38);x.font='bold 25px Arial';words(s?s.title:'Buat cerita',20,455,320,32);x.font='17px Arial';words(s?s.text:'',20,505,320,24);x.font='13px Arial';x.fillText('ADEGAN '+(idx+1)+' / '+scenes.length,20,615)};
+if(s&&s.url){let im=new Image();im.crossOrigin='anonymous';im.onload=()=>{x.drawImage(im,0,0,360,640);finish()};im.onerror=finish;im.src=s.url}else finish()}
+$('make').onclick=story;$('prev').onclick=()=>{if(scenes.length){idx=(idx-1+scenes.length)%scenes.length;draw()}};$('next').onclick=()=>{if(scenes.length){idx=(idx+1)%scenes.length;draw()}};
+$('speak').onclick=()=>{if(!window.speechSynthesis){alert('Suara browser tidak tersedia');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance($('script').value);u.lang='id-ID';u.rate=.92;speechSynthesis.speak(u)};$('stop').onclick=()=>speechSynthesis.cancel();
+$('export').onclick=()=>{if(!scenes.length)return;if(!window.MediaRecorder){$('exp').textContent='Browser tidak mendukung ekspor video.';return}try{let stream=$('cv').captureStream(1);rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.href=u;a.download='ai-karyawan-video.webm';a.click();URL.revokeObjectURL(u);$('exp').textContent='Video WebM diunduh jika browser mengizinkan gambar lintas-situs.'};rec.start();let k=0;function step(){idx=k;draw();k++;if(k<scenes.length)setTimeout(step,2500);else setTimeout(()=>rec.stop(),2500)}step();$('exp').textContent='Merekam. Jangan tutup halaman.'}catch(e){$('exp').textContent='Ekspor gagal: '+e.message}};
+story();
+</script></html>
