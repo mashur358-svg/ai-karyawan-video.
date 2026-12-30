@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Karyawan Video</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101827;color:#eef3ff;font:16px system-ui,Arial}
+header{padding:22px 16px;background:linear-gradient(120deg,#173b62,#40245f)}h1{margin:0 0 6px;font-size:25px}p{line-height:1.5;color:#c8d4e8}
+main{max-width:900px;margin:auto;padding:16px}.panel{background:#1a2638;border:1px solid #34445d;border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;margin:12px 0 6px;font-weight:650}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #52627a;background:#0e1725;color:white;font:inherit}
+textarea{min-height:100px}button{border:0;border-radius:10px;padding:12px 15px;margin:8px 6px 0 0;background:#4d8df5;color:white;font-weight:700;font-size:15px}button.secondary{background:#42536c}button:disabled{opacity:.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.worker{padding:10px;background:#111d2d;border-radius:9px;font-size:14px}.worker b{display:block;color:#91bbff;margin-bottom:4px}
+#scenes{display:grid;gap:10px}.scene{background:#101b2b;padding:12px;border-radius:10px;border-left:4px solid #6ca4ff}
+canvas{width:100%;max-width:480px;aspect-ratio:9/16;background:#111;border-radius:12px;display:block;margin:10px auto}
+.small{font-size:13px;color:#aebbd0}.status{color:#9fe3bd;font-weight:650}
+</style></head>
+<body>
+<header><h1>🎬 AI KARYAWAN VIDEO</h1><div>Studio video vertikal • 15 peran kerja • mode gratis di browser</div></header>
+<main>
+<div class="panel"><h2>Tim 15 karyawan AI</h2><p class="small">Ini pembagian tugas otomatis di aplikasi, bukan 15 layanan AI terpisah. Tanpa API berbayar, ide dan naskah dibuat dari template lokal.</p><div class="grid" id="team"></div></div>
+<div class="panel"><h2>1. Buat cerita</h2>
+<label>Topik video</label><input id="topic" value="Cinta dan perang" placeholder="Contoh: perjuangan seorang ayah">
+<label>Gaya cerita</label><select id="style"><option>Inspiratif dan emosional</option><option>Drama dan misteri</option><option>Motivasi kehidupan</option><option>Komedi ringan</option><option>Sejarah dan edukasi</option></select>
+<label>Durasi target</label><select id="duration"><option value="6">Sekitar 1 menit</option><option value="10" selected>Sekitar 2 menit</option><option value="14">Sekitar 3 menit</option></select>
+<button id="make">Buat alur & adegan</button><div id="status" class="small">Siap. Isi topik lalu tekan tombol.</div></div>
+<div class="panel"><h2>2. Naskah dan adegan</h2><label>Naskah narasi (bisa diedit)</label><textarea id="script" placeholder="Naskah akan muncul di sini..."></textarea>
+<div id="scenes"></div><button class="secondary" id="speak">🔊 Putar narasi</button><button class="secondary" id="stop">Hentikan suara</button></div>
+<div class="panel"><h2>3. Buat video vertikal sederhana</h2><p class="small">Aplikasi membuat video teks/adegan 9:16 dari storyboard. Browser Android biasanya mengekspor WebM, bukan MP4. Ini bukan generator footage AI sinematik.</p>
+<canvas id="preview" width="360" height="640"></canvas><button id="render">▶ Pratinjau video</button><button id="export">⬇ Rekam & unduh video</button><div id="exportstatus" class="small"></div></div>
+</main>
+<script>
+const roles=[
+["Produser","Mengatur proyek"],["Riset","Menentukan sudut cerita"],["Penulis","Menyusun naskah"],["Editor naskah","Memperbaiki alur"],["Sutradara","Membagi adegan"],
+["Storyboard","Menentukan visual"],["Desainer visual","Memilih komposisi"],["Narator","Menyiapkan suara"],["Musik","Memberi arahan suasana"],["Efek suara","Menentukan efek"],
+["Editor video","Menyusun urutan"],["Subtitle","Menyiapkan teks"],["Pemeriksa fakta","Mengingatkan verifikasi"],["SEO","Menyusun judul"],["Publikasi","Menyiapkan deskripsi"]
+];
+document.getElementById('team').innerHTML=roles.map((r,i)=>`<div class="worker"><b>${i+1}. ${r[0]}</b>${r[1]}</div>`).join('');
+let shots=[],current=0,recorder=null,chunks=[];
+const $=id=>document.getElementById(id);
+function makeStory(){
+ const topic=$('topic').value.trim()||'Perjuangan hidup', style=$('style').value, count=+$('duration').value;
+ const beats=[
+ `Di balik kisah ${topic.toLowerCase()}, ada seseorang yang menyimpan harapan besar.`,
+ `Perjalanan itu tidak mudah. Banyak orang meragukan, dan keadaan seolah tidak berpihak.`,
+ `Pada suatu hari, sebuah kejadian mengubah cara pandangnya. Ia harus memilih: menyerah atau mencoba sekali lagi.`,
+ `Ia mulai melangkah. Sedikit demi sedikit, ia belajar bahwa keberanian bukan berarti tidak takut.`,
+ `Saat masalah terbesar datang, semua usaha dan keyakinannya diuji.`,
+ `Ia akhirnya memahami bahwa kemenangan bukan selalu tentang mengalahkan orang lain, tetapi menjaga hati dan tujuan.`,
+ `Kisah ${topic.toLowerCase()} mengingatkan kita: jangan berhenti hanya karena jalan terasa berat.`,
+ `Jika hari ini kamu sedang berjuang, teruslah melangkah. Satu langkah kecil tetap berarti.`
+ ];
+ shots=Array.from({length:count},(_,i)=>({title:['Awal cerita','Konflik','Pilihan sulit','Perjuangan','Ujian','Kesadaran','Puncak emosi','Pesan akhir'][i%8],text:beats[i%8],visual:['Siluet seseorang menatap cakrawala','Jalan sunyi dan hujan','Seseorang berdiri di persimpangan','Langkah kaki di jalan panjang','Langit gelap mulai terbuka','Cahaya matahari menembus awan','Sosok berdiri teguh','Matahari terbit dan harapan'][i%8]}));
+ $('script').value=`${topic.toUpperCase()}\\n\\n${shots.map(s=>s.text).join('\\n\\n')}\\n\\nPesan: ${style}. Bagikan video ini kepada seseorang yang membutuhkan semangat.`;
+ $('scenes').innerHTML=shots.map((s,i)=>`<div class="scene"><b>Adegan ${i+1}: ${s.title}</b><p>${s.text}</p><div class="small">Visual yang disarankan: ${s.visual}</div></div>`).join('');
+ $('status').textContent=`Alur selesai: ${shots.length} adegan dibuat. Naskah dapat diedit.`;
+ current=0;draw();
+}
+$('make').onclick=makeStory;
+function draw(){
+ const c=$('preview'),x=c.getContext('2d'),s=shots[current];x.clearRect(0,0,360,640);
+ const g=x.createLinearGradient(0,0,360,640);g.addColorStop(0,['#173b62','#44234f','#183b35','#56321f'][current%4]);g.addColorStop(1,'#080d18');x.fillStyle=g;x.fillRect(0,0,360,640);
+ x.fillStyle='#a9caff';x.font='bold 17px Arial';x.fillText('AI KARYAWAN VIDEO',24,48);
+ x.fillStyle='#fff';x.font='bold 27px Arial';wrap(x,s?s.title:'Buat cerita terlebih dahulu',24,180,312,36);
+ x.font='20px Arial';wrap(x,s?s.text:'Adegan video akan tampil di sini.',24,300,312,31);
+ x.fillStyle='#d6e2f7';x.font='14px Arial';x.fillText(`ADEGAN ${Math.min(current+1,shots.length)} / ${shots.length}`,24,590);
+}
+function wrap(ctx,text,x,y,max,line){let words=text.split(' '),row='';for(let w of words){let t=row+w+' ';if(ctx.measureText(t).width>max&&row){ctx.fillText(row,x,y);row=w+' ';y+=line}else row=t}ctx.fillText(row,x,y)}
+$('render').onclick=()=>{if(!shots.length)makeStory();current=(current+1)%shots.length;draw()};
+$('speak').onclick=()=>{if(!('speechSynthesis'in window)){alert('Fitur suara tidak didukung browser ini.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance($('script').value);u.lang='id-ID';u.rate=.92;speechSynthesis.speak(u)};
+$('stop').onclick=()=>speechSynthesis.cancel();
+$('export').onclick=async()=>{
+ if(!shots.length)makeStory();
+ const c=$('preview'),stream=c.captureStream(1);
+ if(!window.MediaRecorder){$('exportstatus').textContent='Perekaman tidak didukung browser ini.';return}
+ let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';
+ try{recorder=new MediaRecorder(stream,{mimeType:mime});chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ai-karyawan-video.webm';a.click();URL.revokeObjectURL(url);$('exportstatus').textContent='Video WebM diunduh. Periksa folder Download.'};
+ recorder.start();$('exportstatus').textContent='Sedang merekam adegan... jangan tutup halaman.';
+ let i=0;function frame(){current=i;draw();i++;if(i<shots.length)setTimeout(frame,2500);else setTimeout(()=>recorder.stop(),2500)}frame();
+ }catch(e){$('exportstatus').textContent='Gagal merekam: '+e.message}
+};
+makeStory();
+</script></body></html>
